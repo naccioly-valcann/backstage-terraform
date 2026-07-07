@@ -1,0 +1,51 @@
+locals {
+  common_tags = merge(
+    {
+      Project   = var.project_name
+      ManagedBy = "Terraform"
+    },
+    var.tags
+  )
+}
+
+resource "aws_ecr_repository" "this" {
+  name                 = var.repository_name
+  image_tag_mutability = var.image_tag_mutability
+
+  image_scanning_configuration {
+    scan_on_push = var.scan_on_push
+  }
+
+  tags = merge(local.common_tags, { Name = var.repository_name })
+}
+
+resource "aws_ecr_lifecycle_policy" "this" {
+  repository = aws_ecr_repository.this.name
+
+  policy = jsonencode({
+    rules = [
+      {
+        rulePriority = 1
+        description  = "Expira imagens sem tag após ${var.untagged_image_expiry_days} dias"
+        selection = {
+          tagStatus   = "untagged"
+          countType   = "sinceImagePushed"
+          countUnit   = "days"
+          countNumber = var.untagged_image_expiry_days
+        }
+        action = { type = "expire" }
+      },
+      {
+        rulePriority = 2
+        description  = "Mantém apenas as últimas ${var.max_tagged_image_count} imagens tagueadas"
+        selection = {
+          tagStatus      = "tagged"
+          tagPatternList = ["*"]
+          countType      = "imageCountMoreThan"
+          countNumber    = var.max_tagged_image_count
+        }
+        action = { type = "expire" }
+      }
+    ]
+  })
+}

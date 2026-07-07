@@ -1,0 +1,149 @@
+<svg viewBox="0 0 1360 950" xmlns="http://www.w3.org/2000/svg" role="img" font-family="Helvetica, Arial, sans-serif">
+  <title>Arquitetura AWS do projeto backstage-valcann-teste</title>
+  <desc>Diagrama de contenção: AWS Cloud contendo uma VPC reaproveitada com subnets públicas e privadas em duas zonas de disponibilidade, Internet Gateway, NAT Gateway, Security Groups, EFS com mount targets, além de ECR e Secrets Manager fora da VPC, e GitHub Actions publicando imagens no ECR via OIDC.</desc>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
+    </marker>
+    <marker id="arrowDashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6B7280"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1360" height="950" fill="#FFFFFF"/>
+
+  <text x="680" y="26" text-anchor="middle" font-size="19" font-weight="700" fill="#111827">Arquitetura AWS — backstage-valcann-teste (us-east-1)</text>
+
+  <!-- External: Internet -->
+  <rect x="580" y="42" width="140" height="48" rx="8" fill="#F1F5F9" stroke="#475569" stroke-width="1.5"/>
+  <text x="650" y="71" text-anchor="middle" font-size="13" font-weight="600" fill="#1E293B">Internet</text>
+
+  <!-- External: GitHub Actions -->
+  <rect x="1140" y="42" width="180" height="48" rx="8" fill="#F1F5F9" stroke="#475569" stroke-width="1.5"/>
+  <text x="1230" y="62" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1E293B">GitHub Actions</text>
+  <text x="1230" y="78" text-anchor="middle" font-size="10.5" fill="#475569">(role OIDC)</text>
+
+  <!-- AWS Cloud outer container -->
+  <rect x="20" y="110" width="1320" height="795" rx="16" fill="#FFF7ED" stroke="#F97316" stroke-width="2" stroke-dasharray="8 5"/>
+  <text x="42" y="138" font-size="15" font-weight="700" fill="#9A3412">AWS Cloud · conta 651644924182 · região us-east-1</text>
+
+  <!-- Internet Gateway -->
+  <rect x="580" y="158" width="140" height="42" rx="8" fill="#FFFFFF" stroke="#F97316" stroke-width="1.5"/>
+  <text x="650" y="184" text-anchor="middle" font-size="12.5" font-weight="600" fill="#9A3412">Internet Gateway</text>
+
+  <!-- VPC container -->
+  <rect x="50" y="222" width="1260" height="500" rx="12" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+  <text x="70" y="248" font-size="14" font-weight="700" fill="#1E3A8A">VPC reaproveitada · vpc-06f7db120dd859cfa · CIDR 10.0.0.0/16</text>
+
+  <!-- AZ 1a -->
+  <rect x="75" y="264" width="590" height="440" rx="10" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="90" y="285" font-size="12.5" font-weight="700" fill="#475569">Zona de disponibilidade: us-east-1a</text>
+
+  <!-- Public subnet 1a -->
+  <rect x="95" y="298" width="550" height="135" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
+  <text x="110" y="317" font-size="12.5" font-weight="700" fill="#92400E">Subnet pública · 10.0.1.0/24</text>
+  <text x="110" y="331" font-size="10" fill="#92400E">subnet-07069a90c777b7355</text>
+  <rect x="115" y="345" width="170" height="72" rx="6" fill="#FFFFFF" stroke="#D97706" stroke-width="1.5"/>
+  <text x="200" y="368" text-anchor="middle" font-size="11.5" font-weight="600" fill="#92400E">NAT Gateway</text>
+  <text x="200" y="382" text-anchor="middle" font-size="9.5" fill="#92400E">+ Elastic IP</text>
+  <rect x="305" y="345" width="320" height="72" rx="6" fill="#F3F4F6" stroke="#6B7280" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="465" y="366" text-anchor="middle" font-size="11.5" font-weight="600" fill="#374151">SG-alb · portas 80/443</text>
+  <text x="465" y="381" text-anchor="middle" font-size="9.5" font-style="italic" fill="#6B7280">(ALB ainda não implantado)</text>
+
+  <!-- Private subnet 1a -->
+  <rect x="95" y="450" width="550" height="240" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="1.5"/>
+  <text x="110" y="469" font-size="12.5" font-weight="700" fill="#065F46">Subnet privada · 10.0.10.0/24</text>
+  <text x="110" y="483" font-size="10" fill="#065F46">subnet-038a74539a4507008</text>
+  <rect x="115" y="497" width="250" height="52" rx="6" fill="#F3F4F6" stroke="#6B7280" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="240" y="516" text-anchor="middle" font-size="11.5" font-weight="600" fill="#374151">SG-ecs · porta 7007</text>
+  <text x="240" y="530" text-anchor="middle" font-size="9.5" font-style="italic" fill="#6B7280">(ECS ainda não implantado)</text>
+  <rect x="115" y="560" width="250" height="52" rx="6" fill="#F3F4F6" stroke="#6B7280" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="240" y="579" text-anchor="middle" font-size="11.5" font-weight="600" fill="#374151">SG-postgres · porta 5432</text>
+  <text x="240" y="593" text-anchor="middle" font-size="9.5" font-style="italic" fill="#6B7280">(reservado)</text>
+  <rect x="385" y="497" width="240" height="52" rx="6" fill="#FFFFFF" stroke="#059669" stroke-width="1.5"/>
+  <text x="505" y="519" text-anchor="middle" font-size="11.5" font-weight="600" fill="#065F46">EFS mount target</text>
+  <text x="505" y="533" text-anchor="middle" font-size="9.5" fill="#065F46">SG-efs · porta 2049</text>
+
+  <!-- AZ 1b -->
+  <rect x="690" y="264" width="590" height="440" rx="10" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="705" y="285" font-size="12.5" font-weight="700" fill="#475569">Zona de disponibilidade: us-east-1b</text>
+
+  <!-- Public subnet 1b -->
+  <rect x="710" y="298" width="550" height="135" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
+  <text x="725" y="317" font-size="12.5" font-weight="700" fill="#92400E">Subnet pública · 10.0.2.0/24</text>
+  <text x="725" y="331" font-size="10" fill="#92400E">subnet-0379e296d8afe584a</text>
+  <text x="725" y="410" font-size="10.5" font-style="italic" fill="#92400E">rota 0.0.0.0/0 → Internet Gateway</text>
+
+  <!-- Private subnet 1b -->
+  <rect x="710" y="450" width="550" height="240" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="1.5"/>
+  <text x="725" y="469" font-size="12.5" font-weight="700" fill="#065F46">Subnet privada · 10.0.11.0/24</text>
+  <text x="725" y="483" font-size="10" fill="#065F46">subnet-0bc5d8c23df663da8</text>
+  <rect x="1000" y="497" width="240" height="52" rx="6" fill="#FFFFFF" stroke="#059669" stroke-width="1.5"/>
+  <text x="1120" y="519" text-anchor="middle" font-size="11.5" font-weight="600" fill="#065F46">EFS mount target</text>
+  <text x="1120" y="533" text-anchor="middle" font-size="9.5" fill="#065F46">SG-efs · porta 2049</text>
+  <text x="725" y="600" font-size="10.5" font-style="italic" fill="#065F46">(réplica ECS/Postgres futura)</text>
+  <text x="725" y="410" font-size="10.5" font-style="italic" fill="#92400E">rota 0.0.0.0/0 → NAT (AZ 1a)</text>
+
+  <!-- Regional services (outside VPC, inside AWS Cloud) -->
+  <text x="42" y="748" font-size="12.5" font-weight="700" fill="#9A3412">Serviços regionais (fora da VPC)</text>
+
+  <rect x="75" y="762" width="290" height="82" rx="8" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.5"/>
+  <text x="220" y="786" text-anchor="middle" font-size="12.5" font-weight="700" fill="#5B21B6">Secrets Manager</text>
+  <text x="220" y="803" text-anchor="middle" font-size="10.5" fill="#5B21B6">backstage-valcann-teste/postgres</text>
+  <text x="220" y="818" text-anchor="middle" font-size="9.5" fill="#5B21B6">usuário · senha · dbname</text>
+
+  <rect x="400" y="762" width="310" height="82" rx="8" fill="#FFFFFF" stroke="#059669" stroke-width="1.5"/>
+  <text x="555" y="786" text-anchor="middle" font-size="12.5" font-weight="700" fill="#065F46">Amazon EFS (sistema de arquivos)</text>
+  <text x="555" y="803" text-anchor="middle" font-size="10.5" fill="#065F46">backstage-valcann-teste-efs · criptografado</text>
+  <text x="555" y="818" text-anchor="middle" font-size="9.5" fill="#065F46">access point /postgres-data · AWS Backup diário</text>
+
+  <rect x="745" y="762" width="290" height="82" rx="8" fill="#FFFFFF" stroke="#EA580C" stroke-width="1.5"/>
+  <text x="890" y="786" text-anchor="middle" font-size="12.5" font-weight="700" fill="#9A3412">Amazon ECR</text>
+  <text x="890" y="803" text-anchor="middle" font-size="10.5" fill="#9A3412">repositório: backstage-valcann</text>
+  <text x="890" y="818" text-anchor="middle" font-size="9.5" fill="#9A3412">scan on push · lifecycle policy</text>
+
+  <!-- Arrows -->
+  <!-- Internet <-> IGW -->
+  <line x1="650" y1="90" x2="650" y2="158" stroke="#374151" stroke-width="1.8" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+
+  <!-- IGW -> VPC (public route) -->
+  <line x1="650" y1="200" x2="650" y2="222" stroke="#374151" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- NAT <-> IGW (egress path for private subnets) -->
+  <path d="M 200,345 L 200,215 L 580,215" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="330" y="209" font-size="9.5" fill="#374151">saída para internet (pull ECR, updates)</text>
+
+  <!-- Private subnet -> NAT -->
+  <path d="M 300,450 L 300,432 L 200,432 L 200,417" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="305" y="429" font-size="9.5" fill="#374151">0.0.0.0/0 → NAT</text>
+
+  <!-- SG-ALB -> SG-ECS -->
+  <path d="M 465,417 L 465,432 L 240,432 L 240,497" fill="none" stroke="#6B7280" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrowDashed)"/>
+  <text x="470" y="443" font-size="9.5" fill="#374151">7007 (previsto)</text>
+
+  <!-- SG-ECS -> SG-Postgres -->
+  <line x1="240" y1="549" x2="240" y2="560" stroke="#6B7280" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrowDashed)"/>
+
+  <!-- SG-ECS -> EFS mount target 1a -->
+  <line x1="365" y1="523" x2="385" y2="523" stroke="#6B7280" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrowDashed)"/>
+
+  <!-- EFS mount targets -> EFS regional filesystem -->
+  <path d="M 505,549 L 505,700 L 555,700 L 555,762" fill="none" stroke="#059669" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 1120,549 L 1120,700 L 600,700 L 600,762" fill="none" stroke="#059669" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- SG-ECS -> Secrets Manager / ECR (via NAT) -->
+  <path d="M 240,612 L 240,690 L 220,690 L 220,762" fill="none" stroke="#6B7280" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrowDashed)"/>
+  <path d="M 240,690 L 890,690 L 890,762" fill="none" stroke="#6B7280" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrowDashed)"/>
+  <text x="245" y="686" font-size="9.5" fill="#374151">leitura de secret / pull de imagem (previsto)</text>
+
+  <!-- GitHub Actions -> ECR -->
+  <path d="M 1230,90 L 1230,803 L 1035,803" fill="none" stroke="#374151" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="1050" y="795" font-size="9.5" fill="#374151">push de imagem (OIDC)</text>
+
+  <!-- Legend -->
+  <rect x="42" y="862" width="26" height="14" fill="#FFFFFF" stroke="#374151" stroke-width="1.5"/>
+  <text x="74" y="873" font-size="10.5" fill="#111827">recurso / fluxo já provisionado</text>
+  <rect x="290" y="862" width="26" height="14" fill="#F3F4F6" stroke="#6B7280" stroke-width="1.5" stroke-dasharray="3 2"/>
+  <text x="322" y="873" font-size="10.5" fill="#111827">Security Group criado, recurso ainda não implantado (ALB / ECS / serviço)</text>
+</svg>

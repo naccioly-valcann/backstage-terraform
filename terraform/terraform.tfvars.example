@@ -1,0 +1,22 @@
+# terraform/terraform.tfvars.example
+#
+# Copie para terraform.tfvars e ajuste conforme o cenário.
+# terraform.tfvars é ignorado pelo git (contém IDs/profile específicos da sua conta).
+
+# ── Provider ──────────────────────────────────────────────────────────────────
+# aws_profile = "meu-profile-local"
+
+# ── Modo 1: Terraform cria a rede do zero (padrão) ───────────────────────────
+# Não defina existing_vpc_id (ou deixe como null) e o módulo vpc cria
+# VPC, subnets, IGW, NAT Gateway e route tables automaticamente.
+#
+# existing_vpc_id = null
+
+# ── Modo 2: reaproveitar uma rede já existente na conta ──────────────────────
+# Informe a VPC e as subnets já existentes e já roteadas. Nenhum recurso de
+# rede (VPC/subnet/IGW/NAT/route table) é criado neste modo — apenas os
+# Security Groups da aplicação.
+#
+# existing_vpc_id              = "vpc-0123456789abcdef0"
+# existing_public_subnet_ids   = ["subnet-0aaa111", "subnet-0bbb222"]
+# existing_private_subnet_ids  = ["subnet-0ccc333", "subnet-0ddd444"]

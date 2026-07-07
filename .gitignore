@@ -1,0 +1,23 @@
+# ── Terraform ─────────────────────────────────────────────────────────────────
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+
+# Contém IDs/profile/segredos específicos da conta — nunca versionar.
+# Use terraform.tfvars.example como referência.
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+.terraformrc
+terraform.rc
+
+# ── Diversos ──────────────────────────────────────────────────────────────────
+.DS_Store
