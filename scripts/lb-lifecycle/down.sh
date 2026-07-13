@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# Derruba (fora do Terraform) o service ECS do backstage e o ALB/target
-# group/listeners. O service do postgres só é escalado a 0 (dado fica
+# Derruba (fora do Terraform) as tasks do backstage e o ALB/target
+# group/listeners. Tanto o service do backstage quanto o do postgres só são
+# escalados a 0 (services continuam existindo, dado do postgres fica
 # intacto no EFS). Idempotente: pode rodar de novo mesmo se já estiver tudo
 # parado.
 #
 # Ordem (inversa da criação, por causa de dependências da AWS):
-#   1. service backstage  -> desired_count=0 -> delete-service
+#   1. service backstage  -> desired_count=0
 #   2. service postgres   -> desired_count=0
 #   3. listeners (http/https) -> delete
 #   4. target group       -> delete
@@ -23,10 +24,6 @@ if service_exists "$ECS_CLUSTER" "$BACKSTAGE_SERVICE_NAME"; then
     --desired-count 0 >/dev/null
   "${AWS[@]}" ecs wait services-stable \
     --cluster "$ECS_CLUSTER" --services "$BACKSTAGE_SERVICE_NAME"
-
-  log "Deletando service '$BACKSTAGE_SERVICE_NAME'..."
-  "${AWS[@]}" ecs delete-service \
-    --cluster "$ECS_CLUSTER" --service "$BACKSTAGE_SERVICE_NAME" >/dev/null
 else
   log "Service '$BACKSTAGE_SERVICE_NAME' já não existe, ok."
 fi
@@ -68,4 +65,4 @@ else
   log "Target group '$TARGET_GROUP_NAME' já não existe, ok."
 fi
 
-log "== down concluído. Backstage e ALB fora do ar; postgres com dados preservados. =="
+log "== down concluído. Tasks de backstage e ALB fora do ar; services (backstage e postgres) preservados. =="
