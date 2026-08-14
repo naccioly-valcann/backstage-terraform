@@ -1,28 +1,28 @@
-resource "aws_cloudwatch_log_group" "backstage" {
-  name              = "/ecs/${var.project_name}/backstage"
+resource "aws_cloudwatch_log_group" "app" {
+  name              = "/ecs/${var.project_name}/app"
   retention_in_days = var.log_retention_days
 
-  tags = merge(local.common_tags, { Name = "${var.project_name}-backstage-logs" })
+  tags = merge(local.common_tags, { Name = "${var.project_name}-app-logs" })
 }
 
-resource "aws_ecs_task_definition" "backstage" {
-  family                   = "${var.project_name}-backstage"
+resource "aws_ecs_task_definition" "app" {
+  family                   = "${var.project_name}-app"
   requires_compatibilities = ["FARGATE"]
   network_mode             = "awsvpc"
-  cpu                      = var.backstage_cpu
-  memory                   = var.backstage_memory
+  cpu                      = var.app_cpu
+  memory                   = var.app_memory
   execution_role_arn       = var.execution_role_arn
-  task_role_arn            = aws_iam_role.backstage_task.arn
+  task_role_arn            = aws_iam_role.app_task.arn
 
   container_definitions = jsonencode([
     {
-      name      = "backstage"
+      name      = "app"
       image     = "${var.ecr_repository_url}:${var.image_tag}"
       essential = true
 
       portMappings = [
         {
-          name          = "backstage"
+          name          = "app"
           containerPort = 7007
           protocol      = "tcp"
         }
@@ -46,21 +46,21 @@ resource "aws_ecs_task_definition" "backstage" {
       logConfiguration = {
         logDriver = "awslogs"
         options = {
-          "awslogs-group"         = aws_cloudwatch_log_group.backstage.name
+          "awslogs-group"         = aws_cloudwatch_log_group.app.name
           "awslogs-region"        = var.aws_region
-          "awslogs-stream-prefix" = "backstage"
+          "awslogs-stream-prefix" = "app"
         }
       }
     }
   ])
 
-  tags = merge(local.common_tags, { Name = "${var.project_name}-backstage" })
+  tags = merge(local.common_tags, { Name = "${var.project_name}-app" })
 }
 
-resource "aws_ecs_service" "backstage" {
-  name            = "backstage"
+resource "aws_ecs_service" "app" {
+  name            = "app"
   cluster         = var.cluster_id
-  task_definition = aws_ecs_task_definition.backstage.arn
+  task_definition = aws_ecs_task_definition.app.arn
   desired_count   = 1
 
   enable_execute_command = true
@@ -77,7 +77,7 @@ resource "aws_ecs_service" "backstage" {
 
   load_balancer {
     target_group_arn = var.alb_target_group_arn
-    container_name    = "backstage"
+    container_name    = "app"
     container_port    = 7007
   }
 
@@ -88,10 +88,10 @@ resource "aws_ecs_service" "backstage" {
     namespace = aws_service_discovery_http_namespace.this.arn
   }
 
-  # Sobe depois do Postgres pra evitar o Backstage falhar logo na primeira
+  # Sobe depois do Postgres pra evitar a aplicação falhar logo na primeira
   # tentativa de conexão com o banco ainda não disponível (não é bloqueante,
   # o app já tem retry de conexão, mas evita ruído nos logs/alarms iniciais).
   depends_on = [aws_ecs_service.postgres]
 
-  tags = merge(local.common_tags, { Name = "${var.project_name}-backstage-service" })
+  tags = merge(local.common_tags, { Name = "${var.project_name}-app-service" })
 }

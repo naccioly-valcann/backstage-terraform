@@ -1,8 +1,10 @@
 locals {
   common_tags = merge(
     {
-      Project   = var.project_name
-      ManagedBy = "Terraform"
+      Project     = var.project_name
+      ManagedBy   = "Terraform"
+      Env         = "dev"
+      Responsible = "devops"
     },
     var.tags
   )
@@ -21,8 +23,8 @@ resource "aws_lb" "this" {
   tags = merge(local.common_tags, { Name = "${var.project_name}-alb" })
 }
 
-resource "aws_lb_target_group" "backstage" {
-  name        = "backstage-tg"
+resource "aws_lb_target_group" "app" {
+  name        = "${var.project_name}-tg"
   port        = var.target_port
   protocol    = "HTTP"
   vpc_id      = var.vpc_id
@@ -41,7 +43,7 @@ resource "aws_lb_target_group" "backstage" {
     unhealthy_threshold = var.unhealthy_threshold
   }
 
-  tags = merge(local.common_tags, { Name = "${var.project_name}-tg-backstage" })
+  tags = merge(local.common_tags, { Name = "${var.project_name}-tg" })
 
   lifecycle {
     create_before_destroy = true
@@ -55,6 +57,6 @@ resource "aws_lb_listener" "http" {
 
   default_action {
     type             = "forward"
-    target_group_arn = aws_lb_target_group.backstage.arn
+    target_group_arn = aws_lb_target_group.app.arn
   }
 }

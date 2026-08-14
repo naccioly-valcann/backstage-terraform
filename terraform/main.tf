@@ -19,7 +19,7 @@ provider "aws" {
 
 module "vpc" {
   source       = "./modules/vpc"
-  project_name = "backstage-valcann-teste"
+  project_name = "alfaia"
 
   existing_vpc_id              = var.existing_vpc_id
   existing_public_subnet_ids   = var.existing_public_subnet_ids
@@ -28,9 +28,9 @@ module "vpc" {
 
 module "ecr" {
   source       = "./modules/ecr"
-  project_name = "backstage-valcann-teste"
+  project_name = "alfaia"
 
-  repository_name = "backstage-valcann"
+  repository_name = "alfaia"
 
   # Sem execution role do ECS ainda (vem no módulo ecs-cluster) -> pull
   # liberado só por IAM por enquanto. Push restrito à role do GitHub Actions
@@ -40,7 +40,7 @@ module "ecr" {
 
 module "efs" {
   source       = "./modules/efs"
-  project_name = "backstage-valcann-teste"
+  project_name = "alfaia"
 
   private_subnet_ids    = module.vpc.private_subnet_ids
   efs_security_group_id = module.vpc.sg_efs_id
@@ -50,14 +50,14 @@ module "efs" {
 
 module "secrets" {
   source       = "./modules/secrets"
-  project_name = "backstage-valcann-teste"
+  project_name = "alfaia"
 
   recovery_window_in_days = 0
 }
 
 module "alb" {
   source       = "./modules/alb"
-  project_name = "backstage-valcann-teste"
+  project_name = "alfaia"
 
   vpc_id                 = module.vpc.vpc_id
   public_subnet_ids      = module.vpc.public_subnet_ids
@@ -66,7 +66,7 @@ module "alb" {
 
 module "ecs_cluster" {
   source       = "./modules/ecs-cluster"
-  project_name = "backstage-valcann-teste"
+  project_name = "alfaia"
 
   enable_container_insights = false
   secret_arn                 = module.secrets.secret_arn
@@ -74,7 +74,7 @@ module "ecs_cluster" {
 
 module "ecs_services" {
   source       = "./modules/ecs-services"
-  project_name = "backstage-valcann-teste"
+  project_name = "alfaia"
 
   cluster_id          = module.ecs_cluster.cluster_id
   execution_role_arn  = module.ecs_cluster.execution_role_arn
@@ -97,77 +97,14 @@ module "ecs_services" {
   aws_region = "us-east-1"
 }
 
-# ── Importa o repositório ECR criado manualmente (guia-github-pipeline-ecr.md) ──
-# O repositório já existe na conta (aws ecr create-repository rodado à mão).
-# Este bloco adota o recurso existente no primeiro "terraform apply" em vez
-# de tentar criar um novo (o que falharia, pois o nome já está em uso).
-# Import blocks só são permitidos no módulo raiz — por isso fica aqui, e não
-# dentro de modules/ecr. É seguro manter mesmo após o primeiro apply: uma vez
-# que o recurso já está no state, o bloco vira no-op.
+# ── Importa o repositório ECR do projeto Alfaia (conta 285356516034, us-east-1) ──
+# O repositório "alfaia" já existe na conta (criado manualmente, fora deste
+# Terraform). Este bloco adota o recurso existente no primeiro "terraform
+# apply" em vez de tentar criar um novo (o que falharia, pois o nome já
+# está em uso). Import blocks só são permitidos no módulo raiz — por isso
+# fica aqui, e não dentro de modules/ecr. É seguro manter mesmo após o
+# primeiro apply: uma vez que o recurso já está no state, o bloco vira no-op.
 import {
   to = module.ecr.aws_ecr_repository.this
-  id = "backstage-valcann"
-}
-
-# ── Importa os Security Groups que já existem na VPC reaproveitada ──────────
-# A VPC apontada em existing_vpc_id já tinha esses 4 SGs de um apply anterior
-# deste mesmo projeto (os nomes batem com o padrão gerado pelo módulo) — por
-# isso o "create" dava erro de Duplicate. Em vez de criar de novo, buscamos o
-# ID atual de cada um via data source (a partir do vpc_id + nome) e importamos
-# para o state. Só faz sentido enquanto existing_vpc_id estiver preenchido;
-# se um dia voltar para o modo "criar VPC do zero", remova este bloco.
-data "aws_security_group" "existing_alb" {
-  vpc_id = var.existing_vpc_id
-
-  filter {
-    name   = "group-name"
-    values = ["backstage-valcann-teste-sg-alb"]
-  }
-}
-
-data "aws_security_group" "existing_ecs" {
-  vpc_id = var.existing_vpc_id
-
-  filter {
-    name   = "group-name"
-    values = ["backstage-valcann-teste-sg-ecs"]
-  }
-}
-
-data "aws_security_group" "existing_postgres" {
-  vpc_id = var.existing_vpc_id
-
-  filter {
-    name   = "group-name"
-    values = ["backstage-valcann-teste-sg-postgres"]
-  }
-}
-
-data "aws_security_group" "existing_efs" {
-  vpc_id = var.existing_vpc_id
-
-  filter {
-    name   = "group-name"
-    values = ["backstage-valcann-teste-sg-efs"]
-  }
-}
-
-import {
-  to = module.vpc.aws_security_group.alb
-  id = data.aws_security_group.existing_alb.id
-}
-
-import {
-  to = module.vpc.aws_security_group.ecs
-  id = data.aws_security_group.existing_ecs.id
-}
-
-import {
-  to = module.vpc.aws_security_group.postgres
-  id = data.aws_security_group.existing_postgres.id
-}
-
-import {
-  to = module.vpc.aws_security_group.efs
-  id = data.aws_security_group.existing_efs.id
+  id = "alfaia"
 }

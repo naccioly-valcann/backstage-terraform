@@ -1,5 +1,5 @@
 variable "project_name" {
-  description = "backstage-valcann-teste"
+  description = "alfaia"
   type        = string
 }
 
@@ -39,12 +39,10 @@ variable "ecr_repository_url" {
 }
 
 variable "image_tag" {
-  description = "Tag da imagem do Backstage a ser implantada (o workflow do GitHub Actions publica :latest e :<sha>)."
   type        = string
   default     = "latest"
 }
 
-# ── EFS (Postgres) ────────────────────────────────────────────────────────────
 variable "efs_file_system_id" {
   type = string
 }
@@ -73,12 +71,12 @@ variable "alb_target_group_arn" {
 }
 
 # ── Sizing ────────────────────────────────────────────────────────────────────
-variable "backstage_cpu" {
+variable "app_cpu" {
   type    = string
   default = "512"
 }
 
-variable "backstage_memory" {
+variable "app_memory" {
   type    = string
   default = "1024"
 }

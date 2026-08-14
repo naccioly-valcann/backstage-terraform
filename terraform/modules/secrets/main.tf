@@ -1,16 +1,15 @@
 locals {
   common_tags = merge(
     {
-      Project   = var.project_name
-      ManagedBy = "Terraform"
+      Project     = var.project_name
+      ManagedBy   = "Terraform"
+      Env         = "dev"
+      Responsible = "devops"
     },
     var.tags
   )
 }
 
-# ── Senha aleatória do Postgres ──────────────────────────────────────────────
-# Gerada uma vez e guardada no state (como qualquer secret do Terraform).
-# Caracteres problemáticos para JSON/shell ficam fora do charset especial.
 resource "random_password" "postgres" {
   length           = 32
   special          = true

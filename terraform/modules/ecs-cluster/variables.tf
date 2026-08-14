@@ -1,5 +1,5 @@
 variable "project_name" {
-  description = "backstage-valcann-teste"
+  description = "alfaia"
   type        = string
 }
 

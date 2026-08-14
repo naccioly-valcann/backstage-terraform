@@ -1,18 +1,17 @@
 variable "project_name" {
-  description = "backstage-valcann-teste"
+  description = "alfaia"
   type        = string
 }
 
 variable "db_username" {
-  description = "Usuário do Postgres. Usado tanto para inicializar o container (POSTGRES_USER) quanto pela conexão do Backstage."
   type        = string
-  default     = "backstage"
+  default     = "alfaia-user"
 }
 
 variable "db_name" {
   description = "Nome do banco de dados (POSTGRES_DB) usado pelo Backstage."
   type        = string
-  default     = "backstage"
+  default     = "alfaia-db"
 }
 
 variable "recovery_window_in_days" {

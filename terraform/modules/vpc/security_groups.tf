@@ -1,5 +1,3 @@
-# ── Security Group: ALB ──────────────────────────────────────────────────────
-# Recebe tráfego HTTP/HTTPS da internet.
 resource "aws_security_group" "alb" {
   name        = "${var.project_name}-sg-alb"
   vpc_id      = local.vpc_id
@@ -31,8 +29,6 @@ resource "aws_security_group" "alb" {
   tags = merge(local.common_tags, { Name = "${var.project_name}-sg-alb" })
 }
 
-# ── Security Group: ECS Tasks (Backstage) ────────────────────────────────────
-# Aceita tráfego na porta 7007 somente vindo do ALB.
 resource "aws_security_group" "ecs" {
   name        = "${var.project_name}-sg-ecs"
   vpc_id      = local.vpc_id
@@ -56,8 +52,6 @@ resource "aws_security_group" "ecs" {
   tags = merge(local.common_tags, { Name = "${var.project_name}-sg-ecs" })
 }
 
-# ── Security Group: PostgreSQL ───────────────────────────────────────────────
-# Aceita conexões na porta 5432 somente vindo das tasks ECS.
 resource "aws_security_group" "postgres" {
   name        = "${var.project_name}-sg-postgres"
   vpc_id      = local.vpc_id
@@ -81,8 +75,6 @@ resource "aws_security_group" "postgres" {
   tags = merge(local.common_tags, { Name = "${var.project_name}-sg-postgres" })
 }
 
-# ── Security Group: EFS ──────────────────────────────────────────────────────
-# Permite tráfego NFS (porta 2049) somente vindo das tasks ECS.
 resource "aws_security_group" "efs" {
   name        = "${var.project_name}-sg-efs"
   vpc_id      = local.vpc_id

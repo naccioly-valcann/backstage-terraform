@@ -1,4 +1,3 @@
-# ── VPC ─────────────────────────────────────────────────────────────────────
 output "vpc_id" {
   description = "ID da VPC (criada pelo módulo ou reaproveitada via existing_vpc_id)"
   value       = local.vpc_id
@@ -14,7 +13,6 @@ output "vpc_created" {
   value       = local.create_vpc
 }
 
-# ── Subnets ──────────────────────────────────────────────────────────────────
 output "public_subnet_ids" {
   description = "IDs das subnets públicas (para o ALB)"
   value       = local.public_subnet_ids
@@ -25,7 +23,6 @@ output "private_subnet_ids" {
   value       = local.private_subnet_ids
 }
 
-# ── Security Groups ───────────────────────────────────────────────────────────
 output "sg_alb_id" {
   description = "ID do Security Group do ALB"
   value       = aws_security_group.alb.id
@@ -46,8 +43,6 @@ output "sg_efs_id" {
   value       = aws_security_group.efs.id
 }
 
-# ── NAT / IGW ────────────────────────────────────────────────────────────────
-# null quando a rede é reaproveitada (esses recursos não existem no módulo).
 output "nat_gateway_id" {
   description = "ID do NAT Gateway"
   value       = local.create_vpc ? aws_nat_gateway.this[0].id : null

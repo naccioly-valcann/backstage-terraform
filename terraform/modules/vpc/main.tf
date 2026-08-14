@@ -5,8 +5,10 @@ locals {
 
   common_tags = merge(
     {
-      Project   = var.project_name
-      ManagedBy = "Terraform"
+      Project     = var.project_name
+      ManagedBy   = "Terraform"
+      Env         = "dev"
+      Responsible = "devops"
     },
     var.tags
   )

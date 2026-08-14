@@ -1,5 +1,5 @@
 variable "project_name" {
-  description = "backstage-valcann-teste"
+  description = "alfaia"
   type        = string
 }
 
@@ -13,7 +13,6 @@ variable "efs_security_group_id" {
   type        = string
 }
 
-# ── Access point do Postgres ─────────────────────────────────────────────────
 variable "postgres_access_point_path" {
   description = "Caminho dentro do EFS exposto pelo access point do Postgres."
   type        = string
@@ -32,7 +31,6 @@ variable "postgres_gid" {
   default     = 999
 }
 
-# ── Backup ────────────────────────────────────────────────────────────────────
 variable "enable_backup" {
   description = "Habilita o backup automático do AWS Backup para o file system. Como o Postgres roda sem RDS, o EFS é o único lugar onde os dados existem — recomendado manter true."
   type        = bool

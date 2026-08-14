@@ -14,8 +14,8 @@ output "alb_zone_id" {
 }
 
 output "target_group_arn" {
-  description = "ARN do target group do Backstage — referenciado no load_balancer{} da task definition/service no ecs-services"
-  value       = aws_lb_target_group.backstage.arn
+  description = "ARN do target group da Alfaia — referenciado no load_balancer{} da task definition/service no ecs-services"
+  value       = aws_lb_target_group.app.arn
 }
 
 output "listener_arn" {
